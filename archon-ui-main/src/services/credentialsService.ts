@@ -78,7 +78,7 @@ class CredentialsService {
   }
 
   async getAllCredentials(): Promise<Credential[]> {
-    const response = await fetch(`${this.baseUrl}/api/credentials`);
+    const response = await fetch(`api/credentials`);
     if (!response.ok) {
       throw new Error("Failed to fetch credentials");
     }
@@ -87,7 +87,7 @@ class CredentialsService {
 
   async getCredentialsByCategory(category: string): Promise<Credential[]> {
     const response = await fetch(
-      `${this.baseUrl}/api/credentials/categories/${category}`,
+      `api/credentials/categories/${category}`,
     );
     if (!response.ok) {
       throw new Error(`Failed to fetch credentials for category: ${category}`);
@@ -128,7 +128,7 @@ class CredentialsService {
   async getCredential(
     key: string,
   ): Promise<{ key: string; value?: string; is_encrypted?: boolean }> {
-    const response = await fetch(`${this.baseUrl}/api/credentials/${key}`);
+    const response = await fetch(`api/credentials/${key}`);
     if (!response.ok) {
       if (response.status === 404) {
         // Return empty object if credential not found
@@ -222,7 +222,7 @@ class CredentialsService {
   async updateCredential(credential: Credential): Promise<Credential> {
     try {
       const response = await fetch(
-        `${this.baseUrl}/api/credentials/${credential.key}`,
+        `api/credentials/${credential.key}`,
         {
           method: "PUT",
           headers: {
@@ -248,7 +248,7 @@ class CredentialsService {
 
   async createCredential(credential: Credential): Promise<Credential> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/credentials`, {
+      const response = await fetch(`api/credentials`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -272,7 +272,7 @@ class CredentialsService {
 
   async deleteCredential(key: string): Promise<void> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/credentials/${key}`, {
+      const response = await fetch(`api/credentials/${key}`, {
         method: "DELETE",
       });
 
@@ -331,15 +331,15 @@ class CredentialsService {
         const key = cred.key as keyof CodeExtractionSettings;
         if (typeof settings[key] === "number") {
           if (key === "MAX_PROSE_RATIO") {
-            settings[key] = parseFloat(cred.value || "0.15");
+            (settings as any)[key] = parseFloat(cred.value || "0.15");
           } else {
-            settings[key] = parseInt(
+            (settings as any)[key] = parseInt(
               cred.value || settings[key].toString(),
               10,
             );
           }
         } else if (typeof settings[key] === "boolean") {
-          settings[key] = cred.value === "true";
+          (settings as any)[key] = cred.value === "true";
         }
       }
     });
